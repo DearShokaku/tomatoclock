@@ -1,5 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Dimensions, Alert } from 'react-native';
+import { 
+  View, 
+  Text, 
+  StyleSheet, 
+  TouchableOpacity, 
+  TextInput, 
+  Dimensions, 
+  Alert,
+  ScrollView,
+  Keyboard,
+  TouchableWithoutFeedback
+} from 'react-native';
 import { getSettings, saveSettings, clearAllData } from '../utils/storage';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -94,159 +105,181 @@ const Settings = ({ onSettingsChange }) => {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>时间设置</Text>
-        
-        <View style={styles.inputRow}>
-          <Text style={styles.inputLabel}>专注时长（分钟）</Text>
-          <View style={styles.inputContainer}>
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+      <ScrollView 
+        style={styles.container}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>时间设置</Text>
+          
+          <View style={styles.inputRow}>
+            <Text style={styles.inputLabel}>专注时长（分钟）</Text>
+            <View style={styles.inputContainer}>
+              <TouchableOpacity 
+                style={styles.adjustButton}
+                onPress={() => setWorkDuration(Math.max(1, parseInt(workDuration) - 1).toString())}
+              >
+                <Text style={styles.adjustButtonText}>-</Text>
+              </TouchableOpacity>
+              <TextInput
+                style={styles.input}
+                value={workDuration}
+                onChangeText={setWorkDuration}
+                keyboardType="numeric"
+                maxLength={2}
+                returnKeyType="done"
+                blurOnSubmit={true}
+                onSubmitEditing={Keyboard.dismiss}
+              />
+              <TouchableOpacity 
+                style={styles.adjustButton}
+                onPress={() => setWorkDuration(Math.min(60, parseInt(workDuration) + 1).toString())}
+              >
+                <Text style={styles.adjustButtonText}>+</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={styles.inputRow}>
+            <Text style={styles.inputLabel}>休息时长（分钟）</Text>
+            <View style={styles.inputContainer}>
+              <TouchableOpacity 
+                style={styles.adjustButton}
+                onPress={() => setBreakDuration(Math.max(1, parseInt(breakDuration) - 1).toString())}
+              >
+                <Text style={styles.adjustButtonText}>-</Text>
+              </TouchableOpacity>
+              <TextInput
+                style={styles.input}
+                value={breakDuration}
+                onChangeText={setBreakDuration}
+                keyboardType="numeric"
+                maxLength={2}
+                returnKeyType="done"
+                blurOnSubmit={true}
+                onSubmitEditing={Keyboard.dismiss}
+              />
+              <TouchableOpacity 
+                style={styles.adjustButton}
+                onPress={() => setBreakDuration(Math.min(30, parseInt(breakDuration) + 1).toString())}
+              >
+                <Text style={styles.adjustButtonText}>+</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={styles.inputRow}>
+            <Text style={styles.inputLabel}>长休息时长（分钟）</Text>
+            <View style={styles.inputContainer}>
+              <TouchableOpacity 
+                style={styles.adjustButton}
+                onPress={() => setLongBreakDuration(Math.max(5, parseInt(longBreakDuration) - 1).toString())}
+              >
+                <Text style={styles.adjustButtonText}>-</Text>
+              </TouchableOpacity>
+              <TextInput
+                style={styles.input}
+                value={longBreakDuration}
+                onChangeText={setLongBreakDuration}
+                keyboardType="numeric"
+                maxLength={2}
+                returnKeyType="done"
+                blurOnSubmit={true}
+                onSubmitEditing={Keyboard.dismiss}
+              />
+              <TouchableOpacity 
+                style={styles.adjustButton}
+                onPress={() => setLongBreakDuration(Math.min(60, parseInt(longBreakDuration) + 1).toString())}
+              >
+                <Text style={styles.adjustButtonText}>+</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={styles.inputRow}>
+            <Text style={styles.inputLabel}>长休息间隔（次）</Text>
+            <View style={styles.inputContainer}>
+              <TouchableOpacity 
+                style={styles.adjustButton}
+                onPress={() => setLongBreakInterval(Math.max(1, parseInt(longBreakInterval) - 1).toString())}
+              >
+                <Text style={styles.adjustButtonText}>-</Text>
+              </TouchableOpacity>
+              <TextInput
+                style={styles.input}
+                value={longBreakInterval}
+                onChangeText={setLongBreakInterval}
+                keyboardType="numeric"
+                maxLength={2}
+                returnKeyType="done"
+                blurOnSubmit={true}
+                onSubmitEditing={Keyboard.dismiss}
+              />
+              <TouchableOpacity 
+                style={styles.adjustButton}
+                onPress={() => setLongBreakInterval(Math.min(10, parseInt(longBreakInterval) + 1).toString())}
+              >
+                <Text style={styles.adjustButtonText}>+</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>提醒设置</Text>
+          
+          <View style={styles.settingRow}>
+            <Text style={styles.settingLabel}>声音提醒</Text>
             <TouchableOpacity 
-              style={styles.adjustButton}
-              onPress={() => setWorkDuration(Math.max(1, parseInt(workDuration) - 1).toString())}
+              style={[styles.toggle, soundEnabled ? styles.toggleActive : styles.toggleInactive]}
+              onPress={() => setSoundEnabled(!soundEnabled)}
             >
-              <Text style={styles.adjustButtonText}>-</Text>
+              <View style={[styles.toggleThumb, soundEnabled ? styles.toggleThumbActive : styles.toggleThumbInactive]} />
             </TouchableOpacity>
-            <TextInput
-              style={styles.input}
-              value={workDuration}
-              onChangeText={setWorkDuration}
-              keyboardType="numeric"
-              maxLength={2}
-            />
+          </View>
+
+          <View style={styles.settingRow}>
+            <Text style={styles.settingLabel}>振动提醒</Text>
             <TouchableOpacity 
-              style={styles.adjustButton}
-              onPress={() => setWorkDuration(Math.min(60, parseInt(workDuration) + 1).toString())}
+              style={[styles.toggle, vibrationEnabled ? styles.toggleActive : styles.toggleInactive]}
+              onPress={() => setVibrationEnabled(!vibrationEnabled)}
             >
-              <Text style={styles.adjustButtonText}>+</Text>
+              <View style={[styles.toggleThumb, vibrationEnabled ? styles.toggleThumbActive : styles.toggleThumbInactive]} />
             </TouchableOpacity>
           </View>
         </View>
 
-        <View style={styles.inputRow}>
-          <Text style={styles.inputLabel}>休息时长（分钟）</Text>
-          <View style={styles.inputContainer}>
-            <TouchableOpacity 
-              style={styles.adjustButton}
-              onPress={() => setBreakDuration(Math.max(1, parseInt(breakDuration) - 1).toString())}
-            >
-              <Text style={styles.adjustButtonText}>-</Text>
-            </TouchableOpacity>
-            <TextInput
-              style={styles.input}
-              value={breakDuration}
-              onChangeText={setBreakDuration}
-              keyboardType="numeric"
-              maxLength={2}
-            />
-            <TouchableOpacity 
-              style={styles.adjustButton}
-              onPress={() => setBreakDuration(Math.min(30, parseInt(breakDuration) + 1).toString())}
-            >
-              <Text style={styles.adjustButtonText}>+</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        <View style={styles.inputRow}>
-          <Text style={styles.inputLabel}>长休息时长（分钟）</Text>
-          <View style={styles.inputContainer}>
-            <TouchableOpacity 
-              style={styles.adjustButton}
-              onPress={() => setLongBreakDuration(Math.max(5, parseInt(longBreakDuration) - 1).toString())}
-            >
-              <Text style={styles.adjustButtonText}>-</Text>
-            </TouchableOpacity>
-            <TextInput
-              style={styles.input}
-              value={longBreakDuration}
-              onChangeText={setLongBreakDuration}
-              keyboardType="numeric"
-              maxLength={2}
-            />
-            <TouchableOpacity 
-              style={styles.adjustButton}
-              onPress={() => setLongBreakDuration(Math.min(60, parseInt(longBreakDuration) + 1).toString())}
-            >
-              <Text style={styles.adjustButtonText}>+</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        <View style={styles.inputRow}>
-          <Text style={styles.inputLabel}>长休息间隔（次）</Text>
-          <View style={styles.inputContainer}>
-            <TouchableOpacity 
-              style={styles.adjustButton}
-              onPress={() => setLongBreakInterval(Math.max(1, parseInt(longBreakInterval) - 1).toString())}
-            >
-              <Text style={styles.adjustButtonText}>-</Text>
-            </TouchableOpacity>
-            <TextInput
-              style={styles.input}
-              value={longBreakInterval}
-              onChangeText={setLongBreakInterval}
-              keyboardType="numeric"
-              maxLength={2}
-            />
-            <TouchableOpacity 
-              style={styles.adjustButton}
-              onPress={() => setLongBreakInterval(Math.min(10, parseInt(longBreakInterval) + 1).toString())}
-            >
-              <Text style={styles.adjustButtonText}>+</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>提醒设置</Text>
-        
-        <View style={styles.settingRow}>
-          <Text style={styles.settingLabel}>声音提醒</Text>
+        <View style={styles.buttonContainer}>
           <TouchableOpacity 
-            style={[styles.toggle, soundEnabled ? styles.toggleActive : styles.toggleInactive]}
-            onPress={() => setSoundEnabled(!soundEnabled)}
+            style={[styles.button, styles.saveButton]}
+            onPress={handleSave}
           >
-            <View style={[styles.toggleThumb, soundEnabled ? styles.toggleThumbActive : styles.toggleThumbInactive]} />
+            <Text style={styles.buttonText}>保存设置</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity 
+            style={[styles.button, styles.clearButton]}
+            onPress={handleClearData}
+          >
+            <Text style={styles.clearButtonText}>清除所有数据</Text>
           </TouchableOpacity>
         </View>
-
-        <View style={styles.settingRow}>
-          <Text style={styles.settingLabel}>振动提醒</Text>
-          <TouchableOpacity 
-            style={[styles.toggle, vibrationEnabled ? styles.toggleActive : styles.toggleInactive]}
-            onPress={() => setVibrationEnabled(!vibrationEnabled)}
-          >
-            <View style={[styles.toggleThumb, vibrationEnabled ? styles.toggleThumbActive : styles.toggleThumbInactive]} />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      <View style={styles.buttonContainer}>
-        <TouchableOpacity 
-          style={[styles.button, styles.saveButton]}
-          onPress={handleSave}
-        >
-          <Text style={styles.buttonText}>保存设置</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity 
-          style={[styles.button, styles.clearButton]}
-          onPress={handleClearData}
-        >
-          <Text style={styles.clearButtonText}>清除所有数据</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+      </ScrollView>
+    </TouchableWithoutFeedback>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  scrollContent: {
     paddingHorizontal: IS_TABLET ? 40 : 20,
     paddingTop: 20,
+    paddingBottom: 40,
   },
   card: {
     backgroundColor: 'white',

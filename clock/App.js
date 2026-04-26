@@ -1,6 +1,14 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, Dimensions, TouchableOpacity, Text } from 'react-native';
+import { 
+  StyleSheet, 
+  View, 
+  Dimensions, 
+  TouchableOpacity, 
+  Text, 
+  KeyboardAvoidingView,
+  Platform
+} from 'react-native';
 import Timer from './components/Timer';
 import StatsChart from './components/StatsChart';
 import Settings from './components/Settings';
@@ -98,7 +106,11 @@ export default function App() {
   };
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView 
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+    >
       <StatusBar style="auto" />
       
       <View style={styles.content}>
@@ -130,7 +142,7 @@ export default function App() {
           <Text style={[styles.tabLabel, activeTab === 'settings' && styles.activeTabLabel]}>设置</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
